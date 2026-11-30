@@ -135,7 +135,7 @@
 // enable this to use CSR registers...  INTERRUPT and EBREAK use this in
 // order to read some special exception registers.  Also, THREADS use this in
 // order to identify the core number.
-`define __CSR__
+//`define __CSR__
 
 `ifdef __CSR__
 
