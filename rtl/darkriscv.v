@@ -487,35 +487,38 @@ module darkriscv
 		end
     `endif
 
+    // the csr addresses are all different, so only one can match: the read
+    // mux is a simple and-or instead of a priority chain (unknown reads as 0)
+
     wire [31:0] CRDATA =
     `ifdef __THREADS__
-                        XIDATA[31:20]==12'hf14 ? { CPTR, TPTR } : // core/thread number
+                        (XIDATA[31:20]==12'hf14 ? { CPTR, TPTR } : 0) | // core/thread number
     `else
-                        XIDATA[31:20]==12'hf14 ? CPTR  : // core number
+                        (XIDATA[31:20]==12'hf14 ? CPTR     : 0) | // core number
     `endif
     `ifdef __INTERRUPT__
-                        XIDATA[31:20]==12'h344 ? MIP      : // machine interrupt pending
-                        XIDATA[31:20]==12'h304 ? MIE      : // machine interrupt enable
-                        XIDATA[31:20]==12'h341 ? MEPC     : // machine exception PC
-                        XIDATA[31:20]==12'h342 ? MCAUSE   : // machine expection cause
-                        XIDATA[31:20]==12'h305 ? MTVEC    : // machine vector table
-                        XIDATA[31:20]==12'h300 ? MSTATUS  : // machine status
-                        XIDATA[31:20]==12'h340 ? MSCRATCH : // machine status
+                        (XIDATA[31:20]==12'h344 ? MIP      : 0) | // machine interrupt pending
+                        (XIDATA[31:20]==12'h304 ? MIE      : 0) | // machine interrupt enable
+                        (XIDATA[31:20]==12'h341 ? MEPC     : 0) | // machine exception PC
+                        (XIDATA[31:20]==12'h342 ? MCAUSE   : 0) | // machine expection cause
+                        (XIDATA[31:20]==12'h305 ? MTVEC    : 0) | // machine vector table
+                        (XIDATA[31:20]==12'h300 ? MSTATUS  : 0) | // machine status
+                        (XIDATA[31:20]==12'h340 ? MSCRATCH : 0) | // machine status
     `endif
     `ifdef __EBREAK__
-                        XIDATA[31:20]==12'h144 ? SIP      : // machine interrupt pending
-                        XIDATA[31:20]==12'h104 ? SIE      : // machine interrupt enable
-                        XIDATA[31:20]==12'h141 ? SEPC     : // machine exception PC
-                        XIDATA[31:20]==12'h142 ? SCAUSE   : // machine expection cause
-                        XIDATA[31:20]==12'h105 ? STVEC    : // machine vector table
-                        XIDATA[31:20]==12'h100 ? SSTATUS  : // machine status
-                        XIDATA[31:20]==12'h140 ? SSCRATCH : // machine status
+                        (XIDATA[31:20]==12'h144 ? SIP      : 0) | // machine interrupt pending
+                        (XIDATA[31:20]==12'h104 ? SIE      : 0) | // machine interrupt enable
+                        (XIDATA[31:20]==12'h141 ? SEPC     : 0) | // machine exception PC
+                        (XIDATA[31:20]==12'h142 ? SCAUSE   : 0) | // machine expection cause
+                        (XIDATA[31:20]==12'h105 ? STVEC    : 0) | // machine vector table
+                        (XIDATA[31:20]==12'h100 ? SSTATUS  : 0) | // machine status
+                        (XIDATA[31:20]==12'h140 ? SSCRATCH : 0) | // machine status
     `endif
     `ifdef __CSR_ESSENTIAL__
-						XIDATA[31:20]==12'hC00 ? CSRCLK[31:0]  :
-						XIDATA[31:20]==12'hC02 ? CSRINS[31:0]  :
-						XIDATA[31:20]==12'hC80 ? CSRCLK[63:32] :
-						XIDATA[31:20]==12'hC82 ? CSRINS[63:32] :
+						(XIDATA[31:20]==12'hC00 ? CSRCLK[31:0]  : 0) |
+						(XIDATA[31:20]==12'hC02 ? CSRINS[31:0]  : 0) |
+						(XIDATA[31:20]==12'hC80 ? CSRCLK[63:32] : 0) |
+						(XIDATA[31:20]==12'hC82 ? CSRINS[63:32] : 0) |
     `endif
                                                  0;	 // unknown
 
@@ -530,6 +533,31 @@ module darkriscv
     wire signed [31:0] S2REGX = XMCC ? SIMM : S2REG;
     wire        [31:0] U2REGX = XMCC ? SIMM : U2REG;
 
+    // single adder for add/sub and the unsigned compare (subtract w/ carry out):
+    // bit 0 is the carry in (1+SUB) and bit 33 is the carry out (no borrow)
+
+    wire        SUB    = FCT3==0 ? XRCC&&FCT7[5] : 1; // sub, slt[i][u], blt[u]
+    wire [31:0] U2REGY = SUB ? ~U2REGX : U2REGX;
+    wire [33:0] ADDSUB = { 1'b0, U1REG, 1'b1 } + { 1'b0, U2REGY, SUB };
+
+    // unsigned comparators, the signed ones are derived from them:
+    // when the signs are different, the negative one is the lesser
+
+    wire LTUX = !ADDSUB[33];  // sltu/sltiu/bltu
+    wire LTUR = U1REG<U2REG;  // bgeu
+    wire LTSX = U1REG[31]^U2REGX[31] ? U1REG[31] : LTUX; // slt/slti/blt
+    wire LTSR = U1REG[31]^U2REG[31]  ? U1REG[31] : LTUR; // bge
+
+    // srl and sra merged in a single right shifter w/ the extra bit 32 as sign
+
+    wire signed [32:0] SRIN  = { FCT7[5] && U1REG[31], U1REG };
+
+`ifdef MODEL_TECH
+    wire        [32:0] SROUT = SRIN[32] ? ~((~SRIN) >> U2REGX[4:0]) : SRIN >> U2REGX[4:0]; // workaround for modelsim
+`else
+    wire        [32:0] SROUT = SRIN >>> U2REGX[4:0];
+`endif
+
 `ifdef __MEXT__
 
     wire MEXT = XRCC && FCT7[0];
@@ -538,6 +566,8 @@ module darkriscv
     wire signed [63:0] MEXT_PROD_SU = S1REG*U2REG; // MULHSU
     wire        [63:0] MEXT_PROD_UU = U1REG*U2REG; // MULHU
 `endif
+
+    // the FCT3 values are all different, the slowest results (shifts) first
 
     wire [31:0] RMDATA =
 `ifdef __MEXT__
@@ -548,20 +578,14 @@ module darkriscv
                              FCT3==3'b011 ? MEXT_PROD_UU[63:32] :           // MULHU
                                             32'b0 ) :
 `endif
-                         FCT3==7 ? U1REG&S2REGX :
-                         FCT3==6 ? U1REG|S2REGX :
+                         FCT3==5 ? SROUT[31:0] : // srl/sra
+                         FCT3==1 ? S1REG<<U2REGX[4:0] : // sll
+                         FCT3==0 ? ADDSUB[32:1] : // add/sub
+                         FCT3==2 ? LTSX : // signed
+                         FCT3==3 ? LTUX : // unsigned
                          FCT3==4 ? U1REG^S2REGX :
-                         FCT3==3 ? U1REG<U2REGX : // unsigned
-                         FCT3==2 ? S1REG<S2REGX : // signed
-                         FCT3==0 ? (XRCC&&FCT7[5] ? U1REG-S2REGX : U1REG+S2REGX) :
-                         FCT3==1 ? S1REG<<U2REGX[4:0] :
-                         //FCT3==5 ?
-                         !FCT7[5] ? S1REG>>U2REGX[4:0] :
-`ifdef MODEL_TECH
-                                   -((-S1REG)>>U2REGX[4:0]); // workaround for modelsim
-`else
-                                   $signed(S1REG>>>U2REGX[4:0]);  // (FCT7[5] ? U1REG>>>U2REG[4:0] :
-`endif
+                         FCT3==6 ? U1REG|S2REGX :
+                                   U1REG&S2REGX; // FCT3==7
 
 `ifdef __COPROCESSOR__
     assign CPR_REQ = CUS;
@@ -574,10 +598,10 @@ module darkriscv
 
     // J/B-group of instructions (OPCODE==7'b1100011)
 
-    wire BMUX       = FCT3==7 && U1REG>=U2REG  || // bgeu
-                      FCT3==6 && U1REG< U2REGX || // bltu
-                      FCT3==5 && S1REG>=S2REG  || // bge
-                      FCT3==4 && S1REG< S2REGX || // blt
+    wire BMUX       = FCT3==7 && !LTUR || // bgeu
+                      FCT3==6 &&  LTUX || // bltu
+                      FCT3==5 && !LTSR || // bge
+                      FCT3==4 &&  LTSX || // blt
                       FCT3==1 && U1REG!=U2REGX || // bne
                       FCT3==0 && U1REG==U2REGX; // beq
 
@@ -588,6 +612,50 @@ module darkriscv
 `ifdef __DBNZ__
     wire DBNZT = DBNZ && S1REG!=0; // branch when not zero!
 `endif
+
+`ifdef __EBREAK__
+    wire STRAP = STVEC&&(IAER||IBER||IERR||EBRK||DAER||DBER); // ebreak causes an system call
+`endif
+
+    // jmp/bra w/o system-level jump: the late JREQ/JVAL are solved last
+
+    wire JREQX = JREQ
+`ifdef __EBREAK__
+                 && !SRET && !STRAP
+`endif
+`ifdef __INTERRUPT__
+                 && !MRET
+`endif
+                 ;
+
+    // register file write enable: only instructions w/ destination register
+    // (otherwise the register is not changed, no need to write it back)
+
+    wire RWE = LCC||AUIPC||JAL||JALR||LUI||MCC||RCC
+`ifdef __DBNZ__
+               ||DBNZT
+`endif
+`ifdef __COPROCESSOR__
+               ||CUS
+`endif
+`ifdef __CSR__
+               ||CSRX
+`endif
+               ;
+
+`ifdef __RV32E__
+    wire RZERO = XRES||DPTR[3:0]==0; // reset x0
+`else
+    wire RZERO = XRES||DPTR[4:0]==0; // reset x0
+`endif
+
+    // alu result selected first (the slowest one), same priority as before
+
+    wire RMSEL = (MCC||RCC) && !(LCC||AUIPC||JAL||JALR||LUI
+`ifdef __DBNZ__
+                 ||DBNZT
+`endif
+                 );
 
     always@(posedge CLK)
     begin
@@ -710,12 +778,9 @@ module darkriscv
 
 `endif
 
-`ifdef __RV32E__
-        REGS[DPTR] <=   XRES||DPTR[3:0]==0 ? 0  :        // reset x0
-`else
-        REGS[DPTR] <=   XRES||DPTR[4:0]==0 ? 0  :        // reset x0
-`endif
-                       HLT ? DREG :        // halt
+        if(RZERO||(!HLT&&RWE))         // no write when halted or w/o destination
+        REGS[DPTR] <=  RZERO ? 0  :        // reset x0
+                     RMSEL ? RMDATA :      // alu
                        LCC ? LDATA :
                      AUIPC ? PCSIMM :
 `ifdef __DBNZ__
@@ -724,15 +789,14 @@ module darkriscv
                       JAL||
                       JALR ? IDPC :
                        LUI ? SIMM :
-                  MCC||RCC ? RMDATA:
-
 `ifdef __COPROCESSOR__
                        CUS ? CPR_RDW :
 `endif
 `ifdef __CSR__
-                       CSRX ? CRDATA :
+                             CRDATA;       // CSRX
+`else
+                             DREG;         // not reached (RWE=0)
 `endif
-                             DREG;
 
     `ifdef __THREADS__
 
@@ -758,23 +822,19 @@ module darkriscv
         `endif
 
         IFPC <=  XRES ? `__RESETPC__ : HLT ? IFPC :   // reset and halt
+                    JREQX ? (
+        `ifdef __INTERRUPT__
+                             MIP[11] ? MTVEC : // pending interrupt + pipeline flush
+        `endif
+                             JVAL ) :          // jmp/bra
         `ifdef __EBREAK__
                      SRET ? SEPC :  // return from system call
-                     STVEC&&
-                     (IAER||
-                     IBER||
-                     IERR||
-                     EBRK||
-                     DAER||
-                     DBER) ? STVEC : // ebreak causes an system call
+                    STRAP ? STVEC : // ebreak causes an system call
         `endif
 
         `ifdef __INTERRUPT__
                      MRET ? MEPC :  // return from interrupt
-                    MIP[11]&&
-                    JREQ ? MTVEC : // pending interrupt + pipeline flush
         `endif
-                     JREQ ? JVAL :                    // jmp/bra
         `ifdef __DBNZ__
                     DBNZT ? JVAL :                    // dbnz
         `endif
