@@ -175,7 +175,7 @@ module darkuart
                     
                     if(IOREQ==1&&DATAI[15:8]==" ")
                     begin
-                        $fflush(32'h8000_0001);
+                        // $fflush(32'h8000_0001);
                         IOREQ <= 2;
                     end
                     else
