@@ -426,7 +426,7 @@ module darkriscv
                                         DADDR[1:0]==1 ? { ALL0 [31:24], U2REG[ 7:0], ALL0[15:0] } :
                                         DADDR[1:0]==2 ? { ALL0 [31:16], U2REG[ 7:0], ALL0[7:0] } :
                                                         { ALL0 [31: 8], U2REG[ 7:0] } ) :
-                            FCT3==1 ? ( DADDR[1]==0   ? { U2REG1[15: 0], ALL0 [15:0] } :
+                            FCT3==1 ? ( DADDR[1]==1   ? { U2REG1[15: 0], ALL0 [15:0] } :
                                                         { ALL0 [31:16], U2REG1[15:0] } ) :
                                         U2REG1;
     `endif
