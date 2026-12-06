@@ -52,19 +52,19 @@ int main(void)
         sdram_init = 0;
 
         if(*sdram!=0xdeadbeef)
-        {    
-            char *ptr,*d=(char *)0x80000000,*s=(char *)0x0;        
+        {
+            char *ptr,*d=(char *)0x80000000,*s=(char *)0x0;
 
             printf("sdrm0: preparing SDRAM memory %d bytes...\n",(unsigned)&_edata);
 
             memcpy(d,s,(unsigned)&_edata);
-    
+
             printf("sdrm0: checking SDRAM memory %d bytes...\n",(unsigned)&_edata);
-    
+
             ptr=memcmp(d,s,(unsigned)&_edata);
-        
+
             if(ptr)
-            { 
+            {
                 printf("sdrm0: test failed at %x:%x\n",ptr,*(unsigned *)ptr);
             }
             else
@@ -82,7 +82,7 @@ int main(void)
 
     printf("board: %s (id=%d)\n",board_name(io->board_id),io->board_id);
     printf("build: %s for %s\n",BUILD,ARCH);
-    
+
     printf("core%d: ",              io->core_id);               // core id
     printf("darkriscv@%dMHz ",      io->board_cm*2);            // board clock MHz
     printf("rv32%s ",               check4rv32i()?"i":"e");     // architecture
@@ -105,15 +105,15 @@ int main(void)
     _edata = 0xdeadbeef;
 
     printf("uart0: 115.2kbps (div=%d)\n",
-        (*(char *)(int[]){1})?io->uart.baud:bswap16(io->uart.baud)); // swap only on big-endian
-    printf("timr0: %dHz (div=%d)\n",(io->board_cm*2000000u)/(io->timer+1),io->timer);
+        ntohs(io->uart.baud)); // swap only on little-endian
+    printf("timr0: %dHz (div=%d)\n",(io->board_cm*2000000u)/(ntohl(io->timer)+1),ntohl(io->timer));
 
 #if 0
 
     // led test code! :)
 
     printf("*** led=%x\n",io->led);
-    
+
     io->led  = 0x5555aaaa;
 
     printf("*** led=%x\n",io->led);
@@ -124,7 +124,7 @@ int main(void)
     p[1] = 1;
     p[2] = 2;
     p[3] = 3;
-    
+
     printf("*** led=%x\n",io->led);
 
 #endif
@@ -135,14 +135,14 @@ int main(void)
 #ifndef SMALL
 
     int csr = csr_test(0xFFFF0000,0xFFFF,0x00FFFF00);
-    
+
     if(csr) printf("csrxx: csr_test=%x\n",csr);
     else    printf("csrxx: not found\n");
 
     set_stvec(dbg_handler);
-    
+
     stvec = get_stvec();
-    
+
     if(stvec)
         printf("stvec: handler@%x, debug enabled...\n",stvec);
     else
@@ -184,13 +184,13 @@ int main(void)
     #endif
 
 #endif
-    
+
     printf("\n");
 
     printf("Welcome to DarkRISCV!\n\n");
 /*
     // performance counter test!
-    
+
     int cycle = get_mcycle();
     int instr = get_minstret();
 
@@ -204,8 +204,8 @@ int main(void)
 
         memset(buffer,0,sizeof(buffer));
 
-        t = io->timeus;
-        
+        t = ntohl(io->timeus);
+
         printf("%d> ",t-t0);
 
         if(mtvec==0)
@@ -231,7 +231,7 @@ int main(void)
 
         gets(buffer,sizeof(buffer));
 
-        t0 = io->timeus;
+        t0 = ntohl(io->timeus);
 
 #ifdef SMALL
 

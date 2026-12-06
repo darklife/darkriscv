@@ -116,28 +116,21 @@ $(PROJ).o: $(OBJS) $(PROJ).ld $(LIBS)
 
 $(PROJ).rom.mem: $(PROJ).o
 	$(OC) $(OCFLAGS) $< $(PROJ).text --only-section .*text* 
-	hexdump -ve '1/4 "%08x\n"' $(PROJ).text > $@
-	#xxd -p -c 4 -g 4 $(PROJ).text > $@
+	xxd -p -c 4 -g 4 $(PROJ).text > $@
 	rm $(PROJ).text
 	wc -l $@
 	@echo rom ok.
 
 $(PROJ).ram.mem: $(PROJ).o
 	$(OC) $(OCFLAGS) $< $(PROJ).data --only-section .*data*
-	echo buiding for $(ENDIAN)
-	hexdump -ve '1/4 "%08x\n"' $(PROJ).data > $@
-	#xxd -p -c 4 -g 4 $(PROJ).data > $@
+	xxd -p -c 4 -g 4 $(PROJ).data > $@
 	rm $(PROJ).data
 	wc -l $@
 	@echo ram ok.
 
 $(PROJ).mem: $(PROJ).o
 	$(OC) $(OCFLAGS) $< $(PROJ).bin
-ifeq ($(ENDIAN),little)
-	hexdump -ve '1/4 "%08x\n"' $(PROJ).bin > $@
-else
 	xxd -p -c 4 -g 4 $(PROJ).bin > $@
-endif
 	dd if=$(PROJ).bin of=$(PROJ)_uart.bin skip=512 bs=1
 	rm $(PROJ).bin
 	# uncomment for MIF file

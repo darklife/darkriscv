@@ -68,7 +68,7 @@
 // needs to be in sync in order to work correctly, so it is possible
 // enable or disable the big-endian mode, which is usefull for network
 // processing and other communication related stuff.
-//`define __BIG__
+`define __BIG__
 
 // muti-threading support:
 //
@@ -135,7 +135,7 @@
 // enable this to use CSR registers...  INTERRUPT and EBREAK use this in
 // order to read some special exception registers.  Also, THREADS use this in
 // order to identify the core number.
-//`define __CSR__
+`define __CSR__
 
 `ifdef __CSR__
 

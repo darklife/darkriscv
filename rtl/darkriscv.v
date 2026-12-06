@@ -158,13 +158,7 @@ module darkriscv
 
     // switch IDATA according to the endian
 
-`ifdef __BIG__
     wire [31:0] IDATA1 = {IDATA[7:0],IDATA[15:8],IDATA[23:16],IDATA[31:24]};
-`else
-    wire [31:0] IDATA1 = IDATA;
-`endif
-
-
 
     // only for halt control
     reg        HLT2   = 0;
@@ -400,6 +394,7 @@ module darkriscv
                                                  DADDR[1:0]==1 ? { FCT3==0&&DATAI[23] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[23:16] } :
                                                  DADDR[1:0]==2 ? { FCT3==0&&DATAI[15] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[15: 8] } :
                                                                  { FCT3==0&&DATAI[ 7] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[ 7: 0] } ):
+
                             FCT3==1||FCT3==5 ? ( DADDR[1]==0   ? { FCT3==1&&DATAI[31] ? ALL1[31:16]:ALL0[31:16] , DATAI[31:16] } :
                                                                  { FCT3==1&&DATAI[15] ? ALL1[31:16]:ALL0[31:16] , DATAI[15: 0] } ) :
                                                  DATAI;
@@ -414,21 +409,26 @@ module darkriscv
 
     `else
 
-        wire [31:0] LDATA = FCT3==0||FCT3==4 ? ( DADDR[1:0]==3 ? { FCT3==0&&DATAI[31] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[31:24] } :
-                                                 DADDR[1:0]==2 ? { FCT3==0&&DATAI[23] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[23:16] } :
-                                                 DADDR[1:0]==1 ? { FCT3==0&&DATAI[15] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[15: 8] } :
-                                                                 { FCT3==0&&DATAI[ 7] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[ 7: 0] } ):
-                            FCT3==1||FCT3==5 ? ( DADDR[1]==1   ? { FCT3==1&&DATAI[31] ? ALL1[31:16]:ALL0[31:16] , DATAI[31:16] } :
-                                                                 { FCT3==1&&DATAI[15] ? ALL1[31:16]:ALL0[31:16] , DATAI[15: 0] } ) :
-                                                 DATAI;
+        wire [31:0] DATAI1 = {DATAI[7:0],DATAI[15:8],DATAI[23:16],DATAI[31:24]}; // little-endian makes no sense! :D
 
-        wire [31:0] SDATA = FCT3==0 ? ( DADDR[1:0]==3 ? { U2REG[ 7: 0], ALL0 [23:0] } :
-                                        DADDR[1:0]==2 ? { ALL0 [31:24], U2REG[ 7:0], ALL0[15:0] } :
-                                        DADDR[1:0]==1 ? { ALL0 [31:16], U2REG[ 7:0], ALL0[7:0] } :
+        wire [31:0] LDATA = FCT3==0||FCT3==4 ? ( DADDR[1:0]==0 ? { FCT3==0&&DATAI[31] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[31:24] } :
+                                                 DADDR[1:0]==1 ? { FCT3==0&&DATAI[23] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[23:16] } :
+                                                 DADDR[1:0]==2 ? { FCT3==0&&DATAI[15] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[15: 8] } :
+                                                                 { FCT3==0&&DATAI[ 7] ? ALL1[31: 8]:ALL0[31: 8] , DATAI[ 7: 0] } ):
+
+                            FCT3==1||FCT3==5 ? ( DADDR[1]==1   ? { FCT3==1&&DATAI1[31] ? ALL1[31:16]:ALL0[31:16] , DATAI1[31:16] } :
+                                                                 { FCT3==1&&DATAI1[15] ? ALL1[31:16]:ALL0[31:16] , DATAI1[15: 0] } ) :
+                                                 DATAI1;
+
+        wire [31:0] U2REG1 = {U2REG[7:0],U2REG[15:8],U2REG[23:16],U2REG[31:24]}; // little-endian makes no sense! :D
+
+        wire [31:0] SDATA = FCT3==0 ? ( DADDR[1:0]==0 ? { U2REG[ 7: 0], ALL0 [23:0] } :
+                                        DADDR[1:0]==1 ? { ALL0 [31:24], U2REG[ 7:0], ALL0[15:0] } :
+                                        DADDR[1:0]==2 ? { ALL0 [31:16], U2REG[ 7:0], ALL0[7:0] } :
                                                         { ALL0 [31: 8], U2REG[ 7:0] } ) :
-                            FCT3==1 ? ( DADDR[1]==1   ? { U2REG[15: 0], ALL0 [15:0] } :
-                                                        { ALL0 [31:16], U2REG[15:0] } ) :
-                                        U2REG;
+                            FCT3==1 ? ( DADDR[1]==0   ? { U2REG1[15: 0], ALL0 [15:0] } :
+                                                        { ALL0 [31:16], U2REG1[15:0] } ) :
+                                        U2REG1;
     `endif
 `endif
 
@@ -867,9 +867,9 @@ module darkriscv
                                                       4'b0011 ) :
                                                       4'b1111; // sw/lw
 `else
-    assign DBE = FCT3==0||FCT3==4 ? ( DADDR[1:0]==3 ? 4'b1000 : // sb/lb
-                                      DADDR[1:0]==2 ? 4'b0100 :
-                                      DADDR[1:0]==1 ? 4'b0010 :
+    assign DBE = FCT3==0||FCT3==4 ? ( DADDR[1:0]==0 ? 4'b1000 : // sb/lb
+                                      DADDR[1:0]==1 ? 4'b0100 :
+                                      DADDR[1:0]==2 ? 4'b0010 :
                                                       4'b0001 ) :
                  FCT3==1||FCT3==5 ? ( DADDR[1]==1   ? 4'b1100 : // sh/lh
                                                       4'b0011 ) :

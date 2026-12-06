@@ -53,8 +53,8 @@ endif
     #export ABI = ilp32e
     export ABI = ilp32
 
-    export ENDIAN = little
-    #export ENDIAN = big
+    #export ENDIAN = little
+    export ENDIAN = big
 
     export OPT = -Os
     #export OPT = -O2
