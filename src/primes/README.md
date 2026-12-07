@@ -13,7 +13,7 @@ compiled with -O2, all cases running the base system at 100MHz.
 
 In order to compile w/ mixed optimization, you need edit the config.mk,
 set to -O2, compile the darklibc, edit again, set to -O1 and compile the
-primes... the uppper directory will link then, regardless the setup.
+primes... the upper directory will link then, regardless the setup.
 
 Finally, testing it w/ the MAC instruction, apart from making the critical
 path worse, there are no improvement on the performance: 618s.

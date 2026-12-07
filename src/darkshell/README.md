@@ -21,7 +21,7 @@ in the firmware with the following script:
             for(i in DB) print DB[i],i 
           }' src/darksocv.lst | sort -nr
 
-The script will calculate how many instructions each funcion needs and will
+The script will calculate how many instructions each function needs and will
 print and sort it, producing something like this:
 
     456 <main>:
@@ -35,7 +35,7 @@ print and sort it, producing something like this:
     ...
 
 So, with those information, is possible try optimize better the large
-funcions.
+functions.
 
 TODO: 
 

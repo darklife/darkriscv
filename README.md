@@ -65,7 +65,7 @@ implementations, the *DarkRISCV* has lots of impressive features:
 - works fine with gcc 9.0 or above for RISC-V (gcc 12.0 for big-endian support)
 - uses between 850-1500LUTs (core only with LUT6 technology, depending of enabled features and optimizations)
 - processing density: 233 DMIPS/1kLUT (UK040@400MHz, IPC ~ 0.7)
-- processing eficiency: 0.6 IPC/1kLUT (1200LUT, IPC~0.7)
+- processing efficiency: 0.6 IPC/1kLUT (1200LUT, IPC~0.7)
 - optional CSRs for interrupts and debug
 - optional RV32E support (smaller and faster, works better with LUT4 FPGAs)
 - optional 16x16-bit MAC instruction (for digital signal processing)
@@ -134,7 +134,7 @@ As long the load instruction cannot load the data from a blockram in a
 single clock, the external logic inserts one extra clock in IO operations. 
 Also, there are two extra clocks in order to flush the pipeline in the case
 of taken branches.  The impact of the pipeline flush depends of the compiler
-optimizations, but according to the lastest measurements, the 3-stage
+optimizations, but according to the latest measurements, the 3-stage
 pipeline version can reach a instruction per clock (IPC) of 0.7, smaller
 than the measured IPC of 0.8 in the case of the 2-stage pipeline version.
 
@@ -193,7 +193,7 @@ specification and the *DarkRISCV* started to execute the first instructions
 correctly at 75MHz and with one clock per instruction, which not only
 resembles a fast and nice 68040, but also can beat some Coldfires!  wow!  :)
 
-After the success of the first nigth of work, I started to work in order to
+After the success of the first night of work, I started to work in order to
 fix small details in the hardware and software implementation.
 
 ## Directory Description
@@ -291,7 +291,7 @@ Note: Make sure you have libncurses libraries installed in linux.
 
 If not use the below codes:
 
-1.  For 64 bit architechure
+1.  For 64 bit architecture
 a.  Sudo apt-get install libncurses5 libncursesw-dev
 2.  For 32 bit architecture
 a.  Sudo apt-get install libncurses5:i386
@@ -559,7 +559,7 @@ The current supported boards are:
 - id==15  colorlighti5_ecp5-25f
 - id==16  ulx3s_ecp5-85f
 
-The organization is self-explained, w/ the vender, board and FPGA model
+The organization is self-explained, w/ the vendor, board and FPGA model
 in the name of the directory. Each  *board* directory contains the project 
 files to be open in the Xilinx ISE 14.x, as well Makefiles to build the
 FPGA image regarding that board model. Although a *ucf* file is provided in 
@@ -572,7 +572,7 @@ about the FPGA utilization and about the timing (because the UART output
 ensures that the complete processor must be synthesized).
 
 As long there are much supported boards, there is no way to test all boards
-everytime, which means that sometimes the changes regarding one board may
+every time, which means that sometimes the changes regarding one board may
 affect other board in a wrong way.
 
 ## Implementation Notes*
@@ -594,10 +594,10 @@ which helps as lot, since is possible interact with the firmware and fix
 quickly some obvious bugs. Of course, the x86 code does not run the boot.c
 code, since makes no sense (?) run the RISCV boot code in the x86.
 
-Anyway, as main recomendation when working with softcores try never work in
+Anyway, as main recommendation when working with softcores try never work in
 the hardware and in the software at the same time!  Start with the minimum
 software configuration possible and freeze the software.  When implementing
-new software updates, use the minium hardware configuration possible and
+new software updates, use the minimum hardware configuration possible and
 freeze the hardware.
 
 The RV32I specification itself is really impressive and easy to implement
@@ -629,7 +629,7 @@ core and may not reflect the current core code.
 
 The original 2-stage pipeline design has a small problem concerning
 the ROM and RAM timing, in a way that, in order to pre-fetch and execute the
-instruction in two clocks and keep the pre-fetch continously working at the
+instruction in two clocks and keep the pre-fetch continuously working at the
 rate of 1 instruction per clock (and the same in the execution), the ROM and
 RAM must respond before the next clock.  This means that the memories must
 be combinational or, at least, use a 2-phase clock.
@@ -657,7 +657,7 @@ instruction and data caches, in a way that when the operand is stored in a
 small LUT-based combinational cache, the processor can perform the memory
 operation with no extra wait states.  However, when the operand is not
 stored in the cache, extra wait-states are inserted in order to fetch the
-operand from a blockram or extenal memory.  According to some preliminary
+operand from a blockram or external memory.  According to some preliminary
 tests, the instruction cache w/ 64 direct mapped instructions can reach a
 hit ratio of 91%.  The data cache performance, although is not so good (with
 a hit ratio of only 68%), will be a requirement in order to access external
@@ -676,7 +676,7 @@ wait-state. The write operation, however, is executed in a single clock.
 
 The solution with wait-states can be used in the 2-stage pipeline version,
 but decreases the performance too much. Case is possible run all versions
-with the same, clock, the theorical performance in clocks per instruction
+with the same, clock, the theoretical performance in clocks per instruction
 CPI), number of clocks to flush the pipeline in the taken branch (FLUSH) and
 memory wait-states (WSMEM) will be:
 
@@ -684,14 +684,14 @@ memory wait-states (WSMEM) will be:
 - 3-stage pipe w/ 1-phase clock: CPI=1, FLUSH=2, WSMEM=1: real CPI=˜1.66
 - 2-stage pipe w/ 1-phase clock: CPI=2, FLUSH=1, WSMEM=1, real CPI=~2.00
 
-Empiracally, the impact of the FLUSH in the 2-stage pipeline is around 20%
+Empirically, the impact of the FLUSH in the 2-stage pipeline is around 20%
 and in the 3-stage pipeline is 30%. The real impact depends of the code
 itself, of course... In the case of the impact of the wait-states in the
 memory access regarding the load instruction, the impact ranges between 5
 and 10%, again, depending of the code.
 
 However, the clock in the case of the 3-stage pipeline is far better than the
-2-stage pipeline, in special because the better distribuition of the logic
+2-stage pipeline, in special because the better distribution of the logic
 between the decode and execute stages.
 
 Currently, the most expensive path in the Spartan-6 is the address bus
@@ -704,7 +704,7 @@ single clock:
 
 In the case of read operation, the DATAI path includes also a small mux
 in order to separate RAM and peripheral buses, as well separate the
-diferent peripherals, which means that the path increases as long the
+different peripherals, which means that the path increases as long the
 number of peripherals and the complexity increases.
 
 Of course, the best performance setup uses a 3-state pipeline and a
@@ -719,7 +719,7 @@ Just for reference, I registered some details regarding the performance
 measurements:
 
 The current firmware example runs in the 3-stage pipeline version clocked at
-100MHz runs at a verified performance of 62 MIPS.  The theorical 100MIPS
+100MHz runs at a verified performance of 62 MIPS.  The theoretical 100MIPS
 performance is not reached 5% due to the extra wait-state in the load
 instruction and 32% due to pipeline flushes after taken branches.  The
 2-stage pipeline version, in the other side, runs at a verified performance
@@ -745,8 +745,8 @@ Regarding the pipeline flush, it is required after a taken branch, as long
 the RISCV does not supports delayed branches.  The solution for this problem
 is implement a branch cache (branch predictor), in a way that the core
 populates a cache with the last branches and can predict the future
-branches.  In some inicial tests, the branch prediction with a 4 elements
-entry appers to reach a hit ratio of 60%.
+branches.  In some initial tests, the branch prediction with a 4 elements
+entry appears to reach a hit ratio of 60%.
 
 Another possibility is use the flush time to other tasks, for example handle
 interrupts.  As long the interrupt handling and, in a general way, threading
@@ -767,7 +767,7 @@ populate the different threads with the correct SP and PC.
 
 The interrupt handling use a concept around threading and, with some extra
 effort, it is probably possible support 4, 8 or event 16 threads.  The
-drawback in this case is that the register bank increses in size, which
+drawback in this case is that the register bank increases in size, which
 explain why the rv32e is an interesting option for threading: with half the
 number of registers is possible store two more threads in the core.
 
@@ -786,7 +786,7 @@ found in the reference [5].
 The preliminary tests pointed, as expected, that the performance decreases
 to 90MHz and although it was possible run at 100MHz with a non-zero timing
 score and reach a peak performance of 100MMAC/s, the small 32-bit
-accumulator saturates too fast and requries extra tricks in order to avoid
+accumulator saturates too fast and requires extra tricks in order to avoid
 overflows.
 
 The mul operation uses two 16-bit integers and the result is added with a
@@ -835,7 +835,7 @@ For speed grade 3:
 - Artix-7: 	202MHz
 - Kintex-7:	266MHz
 
-The Kintex-7 can reach, theorically 186MIPS w/ gcc -O1.
+The Kintex-7 can reach, theoretically 186MIPS w/ gcc -O1.
 
 This performance is reached w/o the MAC and THREADING activated.  Thanks to
 the RV32E option, the synthesis for the Spartan-3E is now possible with
@@ -903,7 +903,7 @@ Another possible enhancement tested was the DBNZ instruction, well known
 on Z80 and 68000, basically a loop instruction which decrements a counter
 test for zero and branch, repeating a loop until the counter is not zero...
 
-In the case of RISC-V, a DBNZ intruction impact is very small, basically
+In the case of RISC-V, a DBNZ instruction impact is very small, basically
 replacing a SUBI+BNE, but with no effect on the real problem, which is
 the pipeline flush on branches. So, it was tested in the DarkRISCV a 
 special variant of "DBNZD" w/ delayed branch, in a way was possible run 2
@@ -945,7 +945,7 @@ the -march=rv32i.  Although the fence*, e* and crg* instructions are not
 implemented, the gcc appears to not use of that instructions and they are
 not available in the core.
 
-Although is possible use the compiler set available in the oficial RISC-V
+Although is possible use the compiler set available in the official RISC-V
 site, our colleagues from *lowRISC* project pointed a more clever way to
 build the toolchain:
 
@@ -972,7 +972,7 @@ Basically:
 
 and everything will magically work! (:
 
-Case you have no succcess to build the compiler, have no interest to change
+Case you have no success to build the compiler, have no interest to change
 the firmware or is just curious about the darkriscv running in a FPGA, the
 project includes the compiled ROM and RAM, in a way that is possible examine
 all derived objects, sources and correlated files generated by the compiler
@@ -1034,7 +1034,7 @@ Finally, the last update regarding the software included  new option to
 build a x86 version in order to help the development by testing exactly the
 same firmware in the x86.
 
-In a preliminary way, it is possible build the gcc for RV32E with the folllowing configuration:
+In a preliminary way, it is possible build the gcc for RV32E with the following configuration:
 
     git clone --depth=1 git://gcc.gnu.org/git/gcc.git gcc
     git clone --depth=1 git://sourceware.org/git/binutils-gdb.git
@@ -1127,7 +1127,7 @@ Useful memory areas:
 As long the *DarkRISCV* uses separate instruction and data buses, it is not
 possible dump the ROM area.  However, this limitation is not present even when
 the option __HARVARD__ is activated, as long the core is constructed in a
-way that the ROM bus is conected to one bus from a dual-ported memory and
+way that the ROM bus is connected to one bus from a dual-ported memory and
 the RAM bus is connected to a different bus from the same dual-ported
 memory. From the *DarkRISCV* point of view, they are fully separated and
 independent buses, but in reality they area in the same memory area, which
@@ -1207,7 +1207,7 @@ tools, such as Icarus, Yosys and gtkWave!
 
 Although not finished yet (95% done!), I think it is very illustrative about the RISC-V design:
 
-- rv32e instruction set: very reduced (37) and very ortogonal bit patterns (6) 
+- rv32e instruction set: very reduced (37) and very orthogonal bit patterns (6) 
 - rv32e register set: 16x32-bit register bank and a 32-bit program counter
 - rv32e ALU with basic operations for reg/imm and reg/reg instructions
 - rv32e instruction decode: very simple to understand, very direct to implement
@@ -1237,20 +1237,20 @@ In a funny way, the DarkRISCV appears in some academic papers, sometimes in a co
 
 - Fault Classification and Vulnerability Analysis of Microprocessors -- No much information, since the paper will released only in 2022, but the abstract is very interesting, basically they will inject lots of faults in the PicoRV32 and DarkRISCV in order to see what happens. https://repository.tudelft.nl/islandora/object/uuid:4c85a1ba-2721-4563-bb13-31d506d9c906?collection=education
 
-Regarding real world applications, standard embbeded C code typically runs very well with DarkRISCV. Some examples of applications currently in use:
+Regarding real world applications, standard embedded C code typically runs very well with DarkRISCV. Some examples of applications currently in use:
 
 - microcontroller programmers (JTAG and other complex protocols)
 - data compression/decompression (LZ streams)
 - cryptography (RSA and SHA256, requires hardware accelerators)
 - digital signal processing (requires mac instruction)
 
-In the case of RSA, the simple inclusion of a pipelined 32x32-bit multiplier mapped via IO (i.e. not the M extension, instead an IO mapped register accessible via load/store instructions) increased the RSA performance by a factor of 20x when compared to the bare RV32E instruction set. In the case of SHA256, a complete SHA256 accelerator in hardware and mapped via IO can transfor seconds of processing in few miliseconds. In both cases, no need for complex instruction integration in the core, no need to wait -- the core and the accelerator can work in parallel.
+In the case of RSA, the simple inclusion of a pipelined 32x32-bit multiplier mapped via IO (i.e. not the M extension, instead an IO mapped register accessible via load/store instructions) increased the RSA performance by a factor of 20x when compared to the bare RV32E instruction set. In the case of SHA256, a complete SHA256 accelerator in hardware and mapped via IO can transfor seconds of processing in few milliseconds. In both cases, no need for complex instruction integration in the core, no need to wait -- the core and the accelerator can work in parallel.
 
 ## Performance Comparisons
 
 I tried prepare a fair performance comparison between the DarkRISCV and different FPGAs, but it is not so easy as it appears! The first problem is locate HDL versions of each core, since the tools require verilog or VHDL files in order to build something. The second problem is decide what compile: there are lots of combinations of top level blocks, with different peripherals and concepts. In this case, I included only the core. The third problem regards to the core configuration: it is not easy or clear how to configure them to the minimum area or maximum speed, so I just used the default configuration for all cores. In short words, I solved the problem in a dummy way (which reflects the reality in 95% of time).
 
-As long I have separate builds for each core, there is the final problem: how analyse the results and rank the cores. My option was calculate how many MIPS is possible in a fixed FPGA, in this case the Kintex-7 K420 with 260600 LUTs of 6-inputs. Different cores will require different amount of LUTs, just divide the total number by the required ammount and we have the theorical number of cores per FPGA (peak cores/FPGA). Also, different cores have different theorical peak IPC. guessed numbers and, according to the synthesis tool in the default setup, will run at different maximum frequencies. As long we know the number of instruction per clock and the maximum number of clocks per second (the maximum frequency), we have the maximum number of instructions per second (peak MIPS) per core. As long we also knows about the maximum number of cores, we can calculate the maximum peak MIPS per FPGA.
+As long I have separate builds for each core, there is the final problem: how analyse the results and rank the cores. My option was calculate how many MIPS is possible in a fixed FPGA, in this case the Kintex-7 K420 with 260600 LUTs of 6-inputs. Different cores will require different amount of LUTs, just divide the total number by the required amount and we have the theoretical number of cores per FPGA (peak cores/FPGA). Also, different cores have different theoretical peak IPC. guessed numbers and, according to the synthesis tool in the default setup, will run at different maximum frequencies. As long we know the number of instruction per clock and the maximum number of clocks per second (the maximum frequency), we have the maximum number of instructions per second (peak MIPS) per core. As long we also knows about the maximum number of cores, we can calculate the maximum peak MIPS per FPGA.
 
 The following list is far from complete, but it is my suggestion to compare different cores:
 
@@ -1263,16 +1263,16 @@ The following list is far from complete, but it is my suggestion to compare diff
 	UE RISC-V	3676	2289	4	0	1	124	70	8811	https://github.com/ultraembedded/riscv
 	UE BiRISC-V	15667	6324	4	0	2	87	16	2917	https://github.com/ultraembedded/biriscv
 
-Are that results fair enough? from my point of view, as long the conditions are the same, yes. Are that results true enough? from my point of view, maybe. At least two cases does not match: the DarkRISCV reaches up to 240MHz in the same FPGA when the top level is in the build. Not sure why the core only result in smaller maximum frequency, but the point is try to find a way to compare different cores, so it is okay. The second case is the SERV, which shows a maximum frequency of 367MHz and up to 1200 cores/FPGA. In fact, I tested up to 1000 SERV cores in that FPGA and appears to be possivel fit between 1100 and 1200 cores as result of optimizations across the multi-core hierarchy. The bad news is that the maximum clock barely reached 128MHz per core. Again, the point is try to find a way to compare differnt cores, so it is okay.
+Are that results fair enough? from my point of view, as long the conditions are the same, yes. Are that results true enough? from my point of view, maybe. At least two cases does not match: the DarkRISCV reaches up to 240MHz in the same FPGA when the top level is in the build. Not sure why the core only result in smaller maximum frequency, but the point is try to find a way to compare different cores, so it is okay. The second case is the SERV, which shows a maximum frequency of 367MHz and up to 1200 cores/FPGA. In fact, I tested up to 1000 SERV cores in that FPGA and appears to be possivel fit between 1100 and 1200 cores as result of optimizations across the multi-core hierarchy. The bad news is that the maximum clock barely reached 128MHz per core. Again, the point is try to find a way to compare different cores, so it is okay.
 
-For sure that numbers will be very useful for future designers and the message is clear: keep it simple! Less area per core means more cores in the same area and, in some cases, means better performance. In most cases, less are also means better clock performance, but in this case the better clock is useful only when the IPC is around 1, which is not so easy to keep. Just as example, the DarkRISCV can trully reach the IPC ~ 1, but the code must be optimized by hand and the top level must be changed in a way that there is no latency regarding the BRAM. In a more general way, with less effort, the compiler and a more standard top level can keep the IPC around 0.7, which is good enough for most applications. So, keep your expectives very, very low! :)
+For sure that numbers will be very useful for future designers and the message is clear: keep it simple! Less area per core means more cores in the same area and, in some cases, means better performance. In most cases, less are also means better clock performance, but in this case the better clock is useful only when the IPC is around 1, which is not so easy to keep. Just as example, the DarkRISCV can truly reach the IPC ~ 1, but the code must be optimized by hand and the top level must be changed in a way that there is no latency regarding the BRAM. In a more general way, with less effort, the compiler and a more standard top level can keep the IPC around 0.7, which is good enough for most applications. So, keep your expectives very, very low! :)
 
 In order try point how fast the DarkRISCV is, some benchmarks are available on the src directory:
 
 - coremark: updated results for RV32I and RV32IM shows the result of 0.96 coremark/MHz for RV32I and 2.28 coremark/MHz with RV32IM! it is possible measure both the absolute coremark rate as well the relative coremark/MHz value. In the case of relative coremark rate, the 3-stage pipeline will peaks 0.9 coremark/MHz, while the 2-stage will peaks 1.1 coremark/MHz, which is almost the same as an old 486SX core, measured for an RV32E (no mul/div, which would increase the result by 2x!). In the case of absolute coremark rate, the best result would be on the KU040 running at 400MHz and 3-stage pipeline, resulting in 360 loops/s. While the 2-stage is more efficient, it would run at half the clock, resulting in 220 loops/s. When the MAC instruction is enabled, the DarkRISC-v peaks 1.02 coremark/MHz, which points that the coremark is highly dependent on the 32x32-bit mul.
-- dhrystone: it is posible measure the dhrystone value in order to get both the absolute dhrystone/s value (aka DMIPS), as well the relative value (DMIPS/MHz), which is currently 66 DMIPS at 100MHz and 0.66 DMIPS/MHz for 3-stage and 50 DMIPS at 66MHz and 0.75 DMIPS/MHz for 2-stage. When the MAC instruction is enabled, there is no change on the results.
+- dhrystone: it is possible measure the dhrystone value in order to get both the absolute dhrystone/s value (aka DMIPS), as well the relative value (DMIPS/MHz), which is currently 66 DMIPS at 100MHz and 0.66 DMIPS/MHz for 3-stage and 50 DMIPS at 66MHz and 0.75 DMIPS/MHz for 2-stage. When the MAC instruction is enabled, there is no change on the results.
 - primes: it is possible compare the DarkRISCV performance with other RISC-V cores and other architectures, thanks to a huge list included on the prime source code. In the case of DarkRISCV in the basic RV32E setup, the performance is pretty similar to the VexRISCV (RV32IM w/ 5-stage pipeline) and the DarkRISCV can outperform the VexRISCV w/ the MAC instruction is enabled, so the 32x32-bit mul is performed by 3x16x16-bit MAC instructions.
-- MB/s: we typically talk a lot about the bus bandwidth on the DarkRISCV and, since it uses Harvard Architecture, the instruction and data buses can work in parallel, resulting in up to 400MB/s on each bus when clocked at 100MHz. Of course, while the instruction bus really keep that bandwith in full time, the data bus will be conditioned to the load/store flow, so the more realistic values are up to 200MB/s on load and 400MB/s on store, when running on advanced Xilinx FPGAs (series 6+). When running on less advanced FPGAs, both load and store may be limited to 200MB/s, because the need of read-modify-write cycles... as reference, a good memcpy128() otimized to move 16-bytes per loop may takes 18 clocks and peaks only 88MB/s on advanced FPGAs (https://godbolt.org/z/75a531zn6), part because we need load and store data (so we have half of bandwidth), part because BRAM needs 2 clocks on read.
+- MB/s: we typically talk a lot about the bus bandwidth on the DarkRISCV and, since it uses Harvard Architecture, the instruction and data buses can work in parallel, resulting in up to 400MB/s on each bus when clocked at 100MHz. Of course, while the instruction bus really keep that bandwidth in full time, the data bus will be conditioned to the load/store flow, so the more realistic values are up to 200MB/s on load and 400MB/s on store, when running on advanced Xilinx FPGAs (series 6+). When running on less advanced FPGAs, both load and store may be limited to 200MB/s, because the need of read-modify-write cycles... as reference, a good memcpy128() optimized to move 16-bytes per loop may takes 18 clocks and peaks only 88MB/s on advanced FPGAs (https://godbolt.org/z/75a531zn6), part because we need load and store data (so we have half of bandwidth), part because BRAM needs 2 clocks on read.
 - synth on Xilinx FPGAs: another good benchmark is the synth on Xilinx FPGAs, which result typically in ~1000LUTs/core and ~240MHz on Kintex-7... by scaling the relative benchmarks above, it is possible calculate the coremarks or dhrystones on a specific FPGA and, dividing the total LUT count by the core LUT count it is possible calculate how much cores fit on that FPGA and scale up the benchmark results, in order to calculate the total performance per chip!
 
 ## Acknowledgments

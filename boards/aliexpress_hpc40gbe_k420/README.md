@@ -15,7 +15,7 @@ The Kintex-7 HPC V2 board includes:
 - on-board 2xQSFP (for up to 2x40Gbps)
 - on-board dual-channel 1033MHz DDR3
 - 16 LEDs (they appears to be reversed!)
-- 2 swiches
+- 2 switches
 - 4 SMA connectors
 - SATA interface
 - PCIe 8x

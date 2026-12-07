@@ -43,7 +43,7 @@ The DarkBridge is a glue logic that can operate with following modes:
       operate with Harvard Architecture, providing the best performance
       possible. that is enabled with __HARVARD__ on config.vh.
 
-    - asynchonous von Neumann Architecture mode: it will make the core wait
+    - asynchronous von Neumann Architecture mode: it will make the core wait
       to service the buses in a sequential way, so while the core is
       waiting, it will perform read/write data access, as well read
       instructions, in an asynchronous way, accordly to a 3 cycle bus
@@ -80,5 +80,5 @@ and/or extra files and documentation:
     note: this module is licensed under ISC license.
 
   - SPI controller: support for STMicroelectronics LIS3DH accelerometer+thermal sensor
-    note: this moduel licensed under GPL license.
+    note: this module licensed under GPL license.
 

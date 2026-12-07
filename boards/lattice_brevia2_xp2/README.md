@@ -17,7 +17,7 @@ taking about ~60% of the on-chip LUTs for the SoC demo.
 
 ## Instructions
 Building and running the board has been tested on Linux only. You'll need the
-following software intalled on your system:
+following software installed on your system:
 - GNU make; Icarus Verilog; gtkwave if you want to examine the simulation output
 - Lattice Diamond installed and properly licensed. 
 
@@ -69,7 +69,7 @@ Notes:
 * The default 50MHz oscillator is used as the core clock. Using a PLL, the core
   could probably go faster, but this is outside the scope of the current work.
 * There seems to be an issue (race condition of sorts?) with the interaction 
-  UART/Timer/Threading. The sympthoms are either the simulation outputing '01'
+  UART/Timer/Threading. The sympthoms are either the simulation outputting '01'
   or nothing at all, the actual board doing the same, the actual board not 
   being able to display board information (model, clock speed, etc) or the 
   timer not working (i.e. board stalled after 'reboot'). The easiest 
