@@ -14,7 +14,7 @@ The Kintex Ultrascale HPC board includes:
 - on-board SPI FLASH (N25QL256)
 - on-board 2xQSFP (for up to 2x40Gbps)
 - 8 LEDs 
-- 1 swiches
+- 1 switches
 - PCIe 8x
 - TAG connector (you need an external JTAG adapter!)
 - support for darkriscv running at 250MHz (single-thread)

@@ -24,7 +24,7 @@ peripherals:
 - GMII PHY
 - VGA interface
 - more LEDs
-- more switchs
+- more switches
 - more GPIOs
 
 Currently, only the USB/serial adapter is supported.

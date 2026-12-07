@@ -14,5 +14,5 @@ The board includes:
 - on-board 10/100Mbps ethernet PHY (DP83484J)
 - on-board DDR (MT46H32M16LFBF5)
 - four LEDs (4xLEDs)
-- switchs (4) and uses-button (1)
+- switches (4) and uses-button (1)
 - some few GPIO pins (2x PMOD)
