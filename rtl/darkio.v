@@ -114,16 +114,16 @@ module darkio
         begin
             casex(XADDR[4:0])
                 5'b00011:   begin
-                                //$display("clear io.irq = %x (ireq=%x, iack=%x)",XATAI[32:24],IREQ,IACK);
+                                // $display("darkio: clear io.irq = %x (ireq=%x, iack=%x)",XATAI[7:0],IREQ,IACK);
 
-                                IACK[7] <= XATAI[7+24] ? IREQ[7] : IACK[7];
-                                IACK[6] <= XATAI[6+24] ? IREQ[6] : IACK[6];
-                                IACK[5] <= XATAI[5+24] ? IREQ[5] : IACK[5];
-                                IACK[4] <= XATAI[4+24] ? IREQ[4] : IACK[4];
-                                IACK[3] <= XATAI[3+24] ? IREQ[3] : IACK[3];
-                                IACK[2] <= XATAI[2+24] ? IREQ[2] : IACK[2];
-                                IACK[1] <= XATAI[1+24] ? IREQ[1] : IACK[1];
-                                IACK[0] <= XATAI[0+24] ? IREQ[0] : IACK[0];
+                                IACK[7] <= XATAI[7] ? IREQ[7] : IACK[7];
+                                IACK[6] <= XATAI[6] ? IREQ[6] : IACK[6];
+                                IACK[5] <= XATAI[5] ? IREQ[5] : IACK[5];
+                                IACK[4] <= XATAI[4] ? IREQ[4] : IACK[4];
+                                IACK[3] <= XATAI[3] ? IREQ[3] : IACK[3];
+                                IACK[2] <= XATAI[2] ? IREQ[2] : IACK[2];
+                                IACK[1] <= XATAI[1] ? IREQ[1] : IACK[1];
+                                IACK[0] <= XATAI[0] ? IREQ[0] : IACK[0];
                             end
                 5'b010xx:   begin
                                 LEDFF <= XATAI;
