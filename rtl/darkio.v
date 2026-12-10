@@ -108,6 +108,8 @@ module darkio
         begin
             IACK <= 0;
             TIMERFF <= (`BOARD_CK/1000)-1; // timer set to 1kHz by default
+            LEDFF   <= 0;
+            OPORTFF <= 0;
         end
         else
         if(XDREQ && XWR)
