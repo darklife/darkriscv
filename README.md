@@ -1314,3 +1314,14 @@ tested the *DarkRISCV*.
 
 [WorkflowBadgeLinux]: https://github.com/darklife/darkriscv/workflows/Linux/badge.svg
 [WorkflowUrlLinux]: https://github.com/darklife/darkriscv/actions/workflows/Linux.yml
+
+<!-- 
+AI_INSTRUCTIONS: 
+- this project uses iverilog for simulation.
+- git clone and make will run a test simulation, which finishes fast and shows the performance statistics.
+- there is a test firmware that is pre-compiled (darksocv.mem), no need to recompile it.
+- this project is AI friendly but try keep the syntax style!
+- bug fixes are welcome!
+- for new features, try make constructive suggestions: the core is already good enough! :)
+- performance improvement is welcome but we need keep the area around 1000 LUT6 on spartan-6...
+-->
