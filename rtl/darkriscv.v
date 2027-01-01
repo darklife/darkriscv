@@ -426,8 +426,8 @@ module darkriscv
                                         DADDR[1:0]==1 ? { ALL0 [31:24], U2REG[ 7:0], ALL0[15:0] } :
                                         DADDR[1:0]==2 ? { ALL0 [31:16], U2REG[ 7:0], ALL0[7:0] } :
                                                         { ALL0 [31: 8], U2REG[ 7:0] } ) :
-                            FCT3==1 ? ( DADDR[1]==1   ? { U2REG1[15: 0], ALL0 [15:0] } :
-                                                        { ALL0 [31:16], U2REG1[15:0] } ) :
+                            FCT3==1 ? ( DADDR[1]==0   ? { U2REG1[31:16], ALL0 [15:0] } :
+                                                        { ALL0 [31:16], U2REG1[31:16] } ) :
                                         U2REG1;
     `endif
 `endif
@@ -871,7 +871,7 @@ module darkriscv
                                       DADDR[1:0]==1 ? 4'b0100 :
                                       DADDR[1:0]==2 ? 4'b0010 :
                                                       4'b0001 ) :
-                 FCT3==1||FCT3==5 ? ( DADDR[1]==1   ? 4'b1100 : // sh/lh
+                 FCT3==1||FCT3==5 ? ( DADDR[1]==0   ? 4'b1100 : // sh/lh
                                                       4'b0011 ) :
                                                       4'b1111; // sw/lw
 `endif
