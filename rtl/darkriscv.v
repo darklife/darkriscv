@@ -737,7 +737,7 @@ module darkriscv
             SSCRATCH <= 0;
         end
         else
-        if(!HLT||!FLUSH)
+        if(!HLT)
         begin
             if(STVEC&&(IAER||IBER||IERR||EBRK||DAER||DBER)) // ebreak cannot be blocked, but need STVEC not zero!
             begin
